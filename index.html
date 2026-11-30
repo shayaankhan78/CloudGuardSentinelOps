@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloud Defend SentinelOps</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#162033;--mute:#5a6779;--line:#d3dae5;--acc:#1457d6;--accfg:#fff;--c:#c8261b;--h:#c2570a;--m:#8a6a00;--l:#3b6fb0;--ok:#13703f;--code:#0d1422;--codefg:#d6e2f5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1019;--card:#131b2a;--ink:#e5ecf8;--mute:#93a3bd;--line:#27344c;--acc:#6aa5ff;--accfg:#08162e;--c:#ff7a6e;--h:#ffa05c;--m:#f0c85a;--l:#7fb2ff;--ok:#5fe39a;--code:#080d17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1019;--card:#131b2a;--ink:#e5ecf8;--mute:#93a3bd;--line:#27344c;--acc:#6aa5ff;--accfg:#08162e;--c:#ff7a6e;--h:#ffa05c;--m:#f0c85a;--l:#7fb2ff;--ok:#5fe39a;--code:#080d17;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:18px 14px 50px}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 2px;letter-spacing:-.02em}
+h2{font-size:15px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.sub{color:var(--mute);margin:0 0 14px;max-width:80ch}
+.kpis{display:grid;grid-template-columns:1.3fr repeat(5,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:860px){.kpis{grid-template-columns:1fr 1fr 1fr}}
+.k{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left;color:var(--ink);font:inherit;cursor:default}
+button.k{cursor:pointer}button.k[aria-pressed=true]{outline:2px solid var(--acc)}
+.k small{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.k b{font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.ring{display:flex;align-items:center;gap:12px}
+.rg{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}
+.rg i{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 20px system-ui;font-style:normal}
+.gate{font-weight:700}.pass{color:var(--ok)}.fail{color:var(--c)}
+.ocols{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:14px}
+@media(max-width:860px){.ocols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+textarea{width:100%;height:340px;resize:vertical;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--codefg);border:1px solid var(--line);border-radius:6px;padding:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.btn{font:600 14px system-ui,sans-serif;background:var(--acc);color:var(--accfg);border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+.btn.alt{background:none;color:var(--acc);border:1px solid var(--acc)}.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.f{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.f.critical{border-left-color:var(--c)}.f.high{border-left-color:var(--h)}.f.medium{border-left-color:var(--m)}.f.low{border-left-color:var(--l)}
+.f.done{opacity:.55}
+.sev{font:700 11px ui-monospace,monospace;text-transform:uppercase;padding:2px 6px;border-radius:3px;color:#fff;margin-right:6px}
+.sev.critical{background:var(--c)}.sev.high{background:var(--h)}.sev.medium{background:var(--m)}.sev.low{background:var(--l)}
+.res{font:12.5px ui-monospace,monospace;color:var(--mute)}
+details summary{cursor:pointer;font-weight:600;margin-top:4px}
+pre{background:var(--code);color:var(--codefg);border-radius:6px;padding:9px;overflow-x:auto;font:12.5px/1.5 ui-monospace,Menlo,monospace;margin:6px 0;white-space:pre-wrap}
+select{font:13px system-ui;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:4px}
+.hint{font-size:13px;color:var(--mute)}
+.out{white-space:pre-wrap;margin-top:8px}
+.hist div{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-top:1px solid var(--line)}
+.tag{font-size:12px;color:var(--acc);font-weight:600}.warn{color:var(--h);font-weight:600;font-size:13px}
+[hidden]{display:none!important}
+footer{margin-top:18px;font-size:13px;color:var(--mute)}
+
+:root{--bad:#c4271c;--warn:#8a5a00;--log:#0e1726;--logfg:#cfe0f5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bad:#ff7b6f;--warn:#f0c26a;--log:#070c15}}
+:root[data-theme="dark"]{--bad:#ff7b6f;--warn:#f0c26a;--log:#070c15}
+#g{max-width:980px;margin:0 auto}
+#g h2{font-size:17px;text-transform:none;letter-spacing:0;color:var(--ink);margin:0 0 6px}
+#g .ov h2{font-size:24px}
+.mtabs{display:flex;gap:6px;margin:12px 0 16px;border-bottom:1px solid var(--line)}
+.mtabs button{font:600 15px system-ui,sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:10px 16px;cursor:pointer;margin-bottom:-1px}
+.mtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.top h1{font-size:clamp(26px,5vw,38px);margin:0 0 4px;letter-spacing:-.02em}
+
+.sub{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.hud{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+@media(max-width:600px){.hud{grid-template-columns:1fr 1fr}}
+.hud div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;color:var(--mute)}
+.hud b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:100%;background:var(--ok);transition:width .3s,background .3s}
+.map{position:relative;height:clamp(310px,54vw,440px);background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:5px 8px;font:600 12px/1.25 system-ui,sans-serif;text-align:center;cursor:pointer;min-width:74px}
+.node small{display:block;font-weight:500;color:var(--mute)}
+.node.sel{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.node.hit{animation:hit .7s}.node.safe{animation:safe .7s}
+@keyframes hit{0%,100%{background:var(--card)}30%{background:var(--bad);color:#fff}}
+@keyframes safe{0%,100%{background:var(--card)}30%{background:var(--ok);color:#fff}}
+.node.net{border-style:dashed;cursor:default}
+.pkt{position:absolute;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);background:var(--bad);box-shadow:0 0 8px var(--bad);pointer-events:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.gcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.gcols{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;min-height:200px}
+.def{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.def p{margin:2px 0 0;font-size:14px;color:var(--mute)}.def strong{font-size:15px}
+.tag{font-size:12px;color:var(--acc);font-weight:600}
+.btn{font:600 14px system-ui,sans-serif;background:var(--acc);color:var(--accfg);border:0;border-radius:6px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
+.log{background:var(--log);color:var(--logfg);border-radius:8px;padding:10px;height:290px;overflow-y:auto;font:12.5px/1.5 ui-monospace,Menlo,monospace}
+.log div{padding:1px 0}.log .b{color:var(--bad)}.log .g{color:var(--ok)}.log .s{color:var(--mute)}
+.ov{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 92%,transparent);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;z-index:5}
+.ov>div{max-width:560px;width:100%}
+.ov h2{font-size:24px}.ov p{margin:0 0 10px}
+.ov ul{margin:0 0 10px;padding-left:20px}
+.ai{white-space:pre-wrap;margin:10px 0;font-size:15px}
+input.q{width:100%;font:15px system-ui;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[hidden]{display:none!important}
+footer{margin-top:22px;font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.node.hit,.node.safe{animation:none}}
+
+/* ===== futuristic theme, responsive and motion layer ===== */
+:root{--bg:#e8eefb;--card:rgba(255,255,255,.88);--line:#c3d0ea;--ink:#101a33;--mute:#51607f;--acc:#3b4fe0;--acc2:#8b5cf6;--accfg:#fff;--ok:#0b7a4b;--c:#d6223f;--h:#c0560a;--m:#866000;--l:#2563c9;--bad:#d6223f;--warn:#866000;--glow:rgba(79,70,229,.26);--sevfg:#fff;--code:#0b1226;--codefg:#d6e2f8;--gridc:rgba(59,79,224,.07)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050a16;--card:rgba(12,20,46,.8);--line:#1c2c58;--ink:#e8f0ff;--mute:#8da2c8;--acc:#33e6ff;--acc2:#a37bff;--accfg:#031018;--ok:#3dffa8;--c:#ff4d6d;--h:#ff9f43;--m:#ffd166;--l:#5eb6ff;--bad:#ff4d6d;--warn:#ffd166;--glow:rgba(51,230,255,.33);--sevfg:#06101c;--code:#050b1a;--codefg:#d4e4ff;--log:#040812;--logfg:#bfe6ff;--gridc:rgba(51,230,255,.055);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#050a16;--card:rgba(12,20,46,.8);--line:#1c2c58;--ink:#e8f0ff;--mute:#8da2c8;--acc:#33e6ff;--acc2:#a37bff;--accfg:#031018;--ok:#3dffa8;--c:#ff4d6d;--h:#ff9f43;--m:#ffd166;--l:#5eb6ff;--bad:#ff4d6d;--warn:#ffd166;--glow:rgba(51,230,255,.33);--sevfg:#06101c;--code:#050b1a;--codefg:#d4e4ff;--log:#040812;--logfg:#bfe6ff;--gridc:rgba(51,230,255,.055);color-scheme:dark}
+html{-webkit-text-size-adjust:100%}
+body{position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 520px at 12% -10%,var(--glow),transparent 62%),radial-gradient(800px 520px at 100% 0%,rgba(139,92,246,.16),transparent 60%),linear-gradient(var(--gridc) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,var(--gridc) 1px,transparent 1px) 0 0/44px 44px}
+main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+h1,.mtabs button,.k b,.score b,.hud b,.rg i,.gate,#g h2,.ov h2{font-family:"Rajdhani","Segoe UI",system-ui,sans-serif}
+textarea,pre,.log,.res,code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.top h1{font-size:clamp(32px,8vw,54px);line-height:1;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.top::after{content:"";display:block;height:2px;margin:12px 0 4px;background:linear-gradient(90deg,transparent,var(--acc),var(--acc2),transparent);background-size:200% 100%;animation:sweep 7s linear infinite}
+.mtabs{border-bottom-color:var(--line)}
+.mtabs button{font-size:18px;letter-spacing:.05em;text-transform:uppercase;transition:color .25s,border-color .25s,text-shadow .25s}
+.mtabs button[aria-selected=true]{text-shadow:0 0 14px var(--glow)}
+.card,.panel,.k,.hud div,.map,.f,.cost{border-radius:12px;border-color:var(--line);background-color:var(--card)}
+.card,.panel,.map{box-shadow:0 10px 36px -18px var(--glow)}
+.map{background-image:linear-gradient(var(--gridc) 1px,transparent 1px),linear-gradient(90deg,var(--gridc) 1px,transparent 1px);background-size:32px 32px}
+.map::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 0,transparent 47%,var(--glow) 50%,transparent 53%,transparent 100%) 0 0/100% 200%;opacity:.35;animation:scanbg 7s linear infinite}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--accfg);border-radius:10px;transition:transform .15s,box-shadow .25s,background-color .25s}
+.btn:hover:not(:disabled){box-shadow:0 0 22px var(--glow);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn.alt:hover:not(:disabled){background:var(--glow)}
+textarea,select,input,.opt{border-radius:10px;background-color:var(--card)}
+.sev{color:var(--sevfg)}
+.rg i{background:var(--bg)}
+.rg{box-shadow:0 0 22px -6px var(--glow)}
+.node{transition:transform .2s,box-shadow .25s,border-color .25s;border-radius:12px}
+.node:not(.net):hover{transform:translate(-50%,-50%) scale(1.07);border-color:var(--acc)}
+.node.sel{box-shadow:0 0 0 3px var(--glow),0 0 22px var(--glow)}
+.pkt{box-shadow:0 0 12px var(--bad),0 0 24px var(--bad)}
+.k{transition:transform .2s,border-color .2s,box-shadow .2s}
+button.k:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 8px 24px -12px var(--glow)}
+.bar i{background:linear-gradient(90deg,var(--ok),var(--acc))}
+.ov{background:var(--bg)}
+@supports(background:color-mix(in srgb,red,blue)){.ov{background:color-mix(in srgb,var(--bg) 90%,transparent)}}
+#g:not([hidden]),#o:not([hidden]){animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.f{animation:rise .35s ease both}
+.f:nth-child(2){animation-delay:.04s}.f:nth-child(3){animation-delay:.08s}.f:nth-child(4){animation-delay:.12s}.f:nth-child(5){animation-delay:.16s}.f:nth-child(n+6){animation-delay:.2s}
+.def,.log div{animation:fade .3s ease both}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--card);border:1px solid var(--bad);color:var(--ink);padding:10px 14px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;animation:fade .3s ease;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes sweep{to{background-position:-200% 0}}
+@keyframes scanbg{to{background-position:0 -200%}}
+button,.node,.k,.opt{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+pre,.res,.f,.def p,.log{overflow-wrap:anywhere}
+@media(min-width:701px){.card,.panel,.k,.hud div{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
+@media(min-width:1500px){main{max-width:1360px}#g{max-width:1100px}}
+@media(max-width:700px){
+ textarea,input,select{font-size:16px}
+ #o textarea{height:250px}
+ .map{height:430px}
+ .node{min-width:0;max-width:96px;padding:4px 5px;font-size:10.5px;border-width:1.5px}
+ .log{height:220px}
+ .def{flex-direction:column}.def .btn{width:100%}
+ .score b{font-size:48px}
+ .top::after{animation-duration:10s}
+}
+@media(max-width:560px){.mtabs button{flex:1;padding:12px 6px;font-size:16px}.kpis{grid-template-columns:1fr 1fr}.kpis .ring{grid-column:1/-1}}
+@media(pointer:coarse){.btn,.opt,.mtabs button,select{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.chip{font:600 12px "JetBrains Mono",ui-monospace,monospace;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.chip:hover{border-color:var(--acc);box-shadow:0 0 12px var(--glow)}
+#s h2.sh{font-family:"Rajdhani","Segoe UI",system-ui,sans-serif;font-size:24px;text-transform:none;letter-spacing:0;color:var(--ink);margin:0 0 4px}
+.arch{background:var(--code);color:var(--codefg);border-radius:12px;padding:14px;overflow-x:auto;font-size:12.5px;line-height:1.5;white-space:pre}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.st{font:700 11px "JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.03em;padding:3px 8px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+.st.live{color:var(--ok)}.st.tested{color:var(--acc)}.st.written{color:var(--m)}
+.stk{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+.stk th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:6px 8px}
+.stk td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+.stk td:first-child{font-weight:600;white-space:nowrap}
+.wrapx{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>CloudGuard</h1>
+<p class="sub">Scan your infrastructure code in SentinelOps, then defend that same environment in the game: controls your code already has start in place, and the flaws it finds start exposed.</p></div>
+<div class="chips" aria-label="Technologies"><button class="chip" data-go="stack">JavaScript</button><button class="chip" data-go="stack">Python</button><button class="chip" data-go="stack">Java</button><button class="chip" data-go="stack">Docker</button><button class="chip" data-go="stack">Kubernetes</button><button class="chip" data-go="stack">Terraform</button><button class="chip" data-go="stack">AWS</button><button class="chip" data-go="stack">GitHub Actions</button><button class="chip" data-go="stack">SQLite</button></div>
+<p class="hint">Tap a technology to see exactly what runs live and what ships in the repository.</p>
+<nav class="mtabs" role="tablist"><button role="tab" data-t="game">Defend the Cloud</button><button role="tab" data-t="ops">SentinelOps</button><button role="tab" data-t="stack">Tech Stack</button></nav>
+<section id="g">
+
+<p class="sub">You are the security engineer on shift. Attacks hit your AWS stack every few seconds. Click a system, spend your budget on the right defence, and keep customer trust above zero for 2 minutes.</p>
+<div class="hud" aria-live="off">
+<div>Customer trust<div class="bar"><i id="tb"></i></div></div>
+<div>Budget<b id="bu">60</b></div><div>Time left<b id="ti">2:00</b></div><div>Score<b id="sc">0</b></div>
+</div>
+<div class="map" id="map">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="lines"></svg>
+<div class="ov" id="ov"><div>
+<h2>Ready for your shift?</h2>
+<p>Attacks come from the internet and target one system at a time. If that system lacks the right control, you lose trust. If you bought it, the attack is blocked and you score.</p>
+<ul><li>Budget refills every second. Spend it wisely.</li><li>Every missed attack tells you what would have stopped it.</li><li>Survive 2 minutes to win.</li></ul>
+<div class="row"><button class="btn" id="start">Start shift</button><button class="btn alt" id="startEnv" hidden>Start with my scanned environment</button></div>
+</div></div>
+</div>
+<div class="gcols">
+<section class="panel" id="panel" aria-live="polite"></section>
+<section><h2>Live security log</h2><div class="log" id="log" role="log"></div></section>
+</div>
+<footer>A learning simulation, not a real AWS environment. It shows how common attacks map to real controls (security groups, WAF, IAM, patching, encryption, CI/CD scanning), but it does not replace hands-on cloud work.</footer>
+</section>
+<section id="o" hidden>
+
+<p class="sub">Automated cloud vulnerability scanner and SecOps dashboard. Paste Terraform, IAM policy JSON, Kubernetes YAML or a Dockerfile. It finds misconfigurations, maps them to MITRE ATT&amp;CK, can auto-fix many, tracks each finding’s status, and shows whether a CI/CD gate would block the deploy.</p>
+<div class="kpis">
+<div class="k ring"><div class="rg" id="rg"><i id="osc">–</i></div><div><small>Risk score</small><span class="gate" id="gate">No scan yet</span></div></div>
+<button class="k" data-f="critical" aria-pressed="false"><small>Critical</small><b id="n_critical">0</b></button>
+<button class="k" data-f="high" aria-pressed="false"><small>High</small><b id="n_high">0</b></button>
+<button class="k" data-f="medium" aria-pressed="false"><small>Medium</small><b id="n_medium">0</b></button>
+<button class="k" data-f="low" aria-pressed="false"><small>Low</small><b id="n_low">0</b></button>
+<div class="k"><small>Open / assets</small><b id="open">0 / 0</b></div>
+</div>
+<div class="ocols">
+<section class="card">
+<h2>Infrastructure code</h2>
+<textarea id="src" spellcheck="false" aria-label="Infrastructure code to scan" placeholder="Paste Terraform, IAM JSON, Kubernetes YAML or a Dockerfile. Separate files with a line containing ---"></textarea>
+<div class="row"><button class="btn" id="scan">Scan</button><button class="btn alt" id="sample">Load vulnerable sample</button><button class="btn alt" id="hard">Load hardened example</button><button class="btn alt" id="clear">Clear</button></div>
+<h2 style="margin-top:14px">Scan history</h2><div class="hist" id="hist"><span class="hint">No scans yet.</span></div>
+<details style="margin-top:12px"><summary>CI/CD security gate (GitHub Actions)</summary>
+<pre id="yml">name: IaC security gate
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: "1"</pre>
+<button class="btn alt sm" id="cp">Copy workflow</button> <span class="hint" id="cpm"></span></details>
+</section>
+<section class="card">
+<h2>Findings <span class="hint" id="fl"></span></h2>
+<div id="list"><p class="hint">Load the sample environment and press Scan to see how it works.</p></div>
+<div class="row" id="playbox" hidden><button class="btn" id="play">Defend this environment in the game →</button><span class="hint">Controls your code already has start in place. Flaws start exposed.</span></div>
+<div id="aibox" hidden><div class="row"><button class="btn alt" id="ai">AI triage: what do I fix first?</button></div><div class="out" id="aiout" aria-live="polite"></div></div>
+</section>
+</div>
+<footer>This scans code you paste, entirely in your browser. It is a rule-based static analyser, not a connection to a live AWS account, and it covers a limited rule set. A clean result does not prove an environment is secure. Use dedicated tools such as Trivy or Checkov in your pipeline. Auto-fixes are suggestions: review before applying.</footer>
+</section>
+<section id="s" hidden>
+<h2 class="sh">What this project is built with</h2>
+<p class="sub">An honest map of what runs on this page and what ships in the project repository. Nothing is deployed to AWS yet.</p>
+<pre class="arch">Browser (this page: HTML, CSS, JavaScript)
+   |  scans pasted infrastructure code, runs the game
+   v
+FastAPI service (Python) -- SQLite (history, finding status)
+   |  admin actions only
+   v
+Token service (Java, HMAC-SHA256), internal network only
+------------------------------------------------------------
+Docker  |  docker-compose  |  Kubernetes manifests
+Terraform -> AWS (VPC, EC2, ECR, IAM, SSM Parameter Store)
+GitHub Actions: tests, self-scan, Trivy, OIDC deploy</pre>
+<div class="legend"><span class="st live">Live on this page</span><span class="st tested">Tested in repo</span><span class="st written">Written, not run</span></div>
+<div class="wrapx"><table class="stk"><tr><th>Skill</th><th>Evidence</th><th>Status</th></tr><tr><td>JavaScript, HTML5, CSS3</td><td>This page: the game, the scanner, tabs, themes</td><td><span class="st live">Live on this page</span></td></tr><tr><td>UI/UX layouts</td><td>Responsive, themed and animated; works on phones and desktops</td><td><span class="st live">Live on this page</span></td></tr><tr><td>Software logic</td><td>Rules engine, auto-fix, game loop, scoring</td><td><span class="st live">Live on this page</span></td></tr><tr><td>State tracking</td><td>Finding statuses and scan history (this page: browser storage)</td><td><span class="st live">Live on this page</span></td></tr><tr><td>Vulnerability assessment and threat detection</td><td>MITRE-mapped static findings. No runtime detection.</td><td><span class="st live">Live (static only)</span></td></tr><tr><td>Python</td><td>backend/app: rules engine, CLI gate, database layer, rate limiter. 9 unit tests passed.</td><td><span class="st tested">Tested in repo</span></td></tr><tr><td>Database</td><td>SQLite scan history and finding status (backend/app/db.py)</td><td><span class="st tested">Tested in repo</span></td></tr><tr><td>Java</td><td>token-service/TokenService.java: HMAC token service. 9 self-tests passed and HTTP endpoints checked.</td><td><span class="st tested">Tested in repo</span></td></tr><tr><td>Secure coding</td><td>Constant-time compare, fixed signing algorithm, input limits, rate limiting, parameterised SQL</td><td><span class="st tested">Tested in repo</span></td></tr><tr><td>Security automation</td><td>CLI gate scanned this project’s own infrastructure: 7 files, 0 blocking findings</td><td><span class="st tested">Tested in repo</span></td></tr><tr><td>REST API</td><td>FastAPI endpoints in backend/app/main.py</td><td><span class="st written">Written, not run</span></td></tr><tr><td>Full-stack design</td><td>Page, Python API, SQLite and Java service. Never run together end to end yet.</td><td><span class="st written">Written, not run</span></td></tr><tr><td>Docker</td><td>Hardened non-root Dockerfiles and docker-compose</td><td><span class="st written">Written, not run</span></td></tr><tr><td>Kubernetes</td><td>k8s/: non-root, read-only filesystem, resource limits, NetworkPolicy</td><td><span class="st written">Written, not run</span></td></tr><tr><td>Terraform (IaC)</td><td>terraform/: VPC, security group, EC2 with IMDSv2, ECR, IAM, OIDC</td><td><span class="st written">Written, not run</span></td></tr><tr><td>AWS infrastructure</td><td>Same Terraform. Nothing is deployed to AWS.</td><td><span class="st written">Written, not run</span></td></tr><tr><td>IAM</td><td>Least-privilege instance and deploy roles in Terraform</td><td><span class="st written">Written, not run</span></td></tr><tr><td>Network security</td><td>No SSH rule, internal-only token service, NetworkPolicy</td><td><span class="st written">Written, not run</span></td></tr><tr><td>CI/CD</td><td>GitHub Actions: tests, self-scan, Trivy, Terraform validate, OIDC deploy</td><td><span class="st written">Written, not run</span></td></tr></table></div>
+<p class="hint" style="margin-top:12px">Not shown here: certifications (a web page cannot prove them) and live third-party API integrations.</p>
+</section>
+</main>
+<script>
+function showTab(t){if(!["game","ops","stack"].includes(t))t="game";window.__tab=t;document.querySelectorAll(".mtabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.getElementById("g").hidden=t!=="game";document.getElementById("o").hidden=t!=="ops";document.getElementById("s").hidden=t!=="stack";if(window.__pauseGame)window.__pauseGame(t!=="game");if(t==="game"&&window.__gameRefresh)window.__gameRefresh()}
+window.__show=t=>{location.hash=t;showTab(t);window.scrollTo(0,0)};
+document.querySelectorAll(".mtabs button").forEach(b=>b.onclick=()=>window.__show(b.dataset.t));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>window.__show(b.dataset.go));
+addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
+let _tt=0;window.__fail=e=>{try{console.error(e)}catch(x){}if(_tt++>3)return;const d=document.createElement("div");d.className="toast";d.setAttribute("role","alert");d.textContent="Something glitched. If the page looks stuck, reload it.";d.onclick=()=>d.remove();document.body.append(d);setTimeout(()=>d.remove(),6000)};
+addEventListener("error",e=>window.__fail(e.error||e.message));addEventListener("unhandledrejection",e=>window.__fail(e.reason));
+document.addEventListener("visibilitychange",()=>{if(window.__pauseGame)window.__pauseGame(document.hidden||window.__tab!=="game")});
+</script>
+<script>(function(){
+const $=id=>document.getElementById(id);
+const NODES={
+ net:{n:"Internet",i:"🌍",x:8,y:50},
+ edge:{n:"Edge and CDN",i:"🌐",x:27,y:50,d:["waf","rate"]},
+ web:{n:"Web server (EC2)",i:"🖥️",x:52,y:16,d:["ssh","patch"]},
+ api:{n:"API (container)",i:"⚙️",x:52,y:50,d:["valid","iam"]},
+ pipe:{n:"CI/CD pipeline",i:"🔁",x:52,y:84,d:["secrets","sast"]},
+ db:{n:"Database (RDS)",i:"🗄️",x:82,y:30,d:["priv","backup"]},
+ s3:{n:"Storage (S3)",i:"🪣",x:82,y:70,d:["block","kms"]}};
+const LINKS=[["net","edge"],["edge","web"],["edge","api"],["web","api"],["api","pipe"],["api","db"],["api","s3"]];
+const PATH={edge:["net","edge"],web:["net","edge","web"],api:["net","edge","api"],pipe:["net","edge","api","pipe"],db:["net","edge","api","db"],s3:["net","edge","api","s3"]};
+const DEF={
+ waf:{n:"Web application firewall",c:20,t:"Security",x:"Filters malicious requests such as XSS and bot probes before they reach your app (AWS WAF)."},
+ rate:{n:"Rate limiting",c:20,t:"Network",x:"Caps requests per client so a flood cannot overwhelm the site (CloudFront and WAF rate rules)."},
+ ssh:{n:"Close SSH to the world",c:10,t:"Network",x:"Remove port 22 from the security group. Use SSM Session Manager instead."},
+ patch:{n:"Patch the OS",c:25,t:"DevOps",x:"Roll out updated images through the pipeline so known CVEs are fixed."},
+ valid:{n:"Input validation",c:20,t:"Software",x:"Parameterised queries and strict validation stop SQL injection."},
+ iam:{n:"Least-privilege IAM role",c:25,t:"Cloud IAM",x:"Give the service only the actions it needs, so a stolen token cannot do much."},
+ secrets:{n:"Secret scanning",c:15,t:"DevOps",x:"Block commits containing keys. Rotate any key that leaks."},
+ sast:{n:"Dependency and code scanning",c:25,t:"DevOps",x:"Semgrep, CodeQL and Trivy in CI catch bad dependencies before deploy."},
+ priv:{n:"Private subnet",c:20,t:"Network",x:"Put the database in a private subnet that only the API security group can reach."},
+ backup:{n:"Immutable backups",c:20,t:"Cloud",x:"Versioned, tested backups let you recover from ransomware without paying."},
+ block:{n:"Block public access",c:15,t:"Cloud IAM",x:"S3 Block Public Access plus a tight bucket policy."},
+ kms:{n:"Encryption with KMS",c:20,t:"Security",x:"Encrypt data at rest so copied objects are unreadable without the key."}};
+const ATK=[
+ ["Bot scraper and XSS probe","edge","waf"],["DDoS request flood","edge","rate"],
+ ["SSH brute-force from a botnet","web","ssh"],["Exploit of an unpatched OpenSSL CVE","web","patch"],
+ ["SQL injection on /login","api","valid"],["Stolen API token tries admin actions","api","iam"],
+ ["AWS access key found in a public repo","pipe","secrets"],["Malicious package in the build","pipe","sast"],
+ ["Port scan finds database on 5432","db","priv"],["Ransomware encrypts the database","db","backup"],
+ ["Public bucket enumerated","s3","block"],["Exfiltration of unencrypted files","s3","kms"]];
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let S,sel=null,timer=null,spawnT=null;
+const fmt=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+function stamp(){return "["+fmt(S.t)+"] "}
+function log(m,c){const l=$("log"),d=document.createElement("div");d.className=c||"";d.textContent=stamp()+m;l.append(d);while(l.children.length>70)l.firstChild.remove();l.scrollTop=l.scrollHeight}
+function hud(){$("bu").textContent=S.bud;$("ti").textContent=fmt(Math.max(0,120-S.t));$("sc").textContent=S.score;const b=$("tb");b.style.width=Math.max(0,S.trust)+"%";b.style.background=S.trust>60?"var(--ok)":S.trust>30?"var(--warn)":"var(--bad)"}
+/* map */
+const map=$("map");
+(function build(){
+ $("lines").innerHTML=LINKS.map(([a,b])=>`<line x1="${NODES[a].x}" y1="${NODES[a].y}" x2="${NODES[b].x}" y2="${NODES[b].y}" stroke="var(--line)" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join("");
+ Object.entries(NODES).forEach(([k,n])=>{const b=document.createElement(k==="net"?"div":"button");b.className="node"+(k==="net"?" net":"");b.id="n_"+k;b.style.left=n.x+"%";b.style.top=n.y+"%";
+  b.append(n.i+" "+n.n);const s=document.createElement("small");s.id="s_"+k;b.append(s);
+  if(k!=="net")b.onclick=()=>select(k);map.append(b)});
+})();
+function shields(){Object.keys(NODES).forEach(k=>{if(k==="net")return;const d=NODES[k].d,n=d.filter(x=>S.def[x]).length;$("s_"+k).textContent="🛡 "+n+"/"+d.length})}
+function select(k){sel=k;document.querySelectorAll(".node").forEach(n=>n.classList.toggle("sel",n.id==="n_"+k));panel()}
+function panel(){
+ const p=$("panel");p.replaceChildren();
+ if(!sel){const h=document.createElement("p");h.textContent="Click a system on the map to see its defences.";p.append(h);return}
+ const h=document.createElement("h2");h.textContent=NODES[sel].i+" "+NODES[sel].n;p.append(h);
+ NODES[sel].d.forEach(id=>{const D=DEF[id],r=document.createElement("div");r.className="def";
+  const t=document.createElement("div"),s=document.createElement("strong");s.textContent=D.n;const g=document.createElement("span");g.className="tag";g.textContent="  "+D.t;
+  const x=document.createElement("p");x.textContent=D.x;t.append(s,g,x);
+  const b=document.createElement("button");b.className="btn";const own=S.def[id];b.textContent=own?"Active":"Deploy ("+D.c+")";b.disabled=own||!S.run||S.bud<D.c;
+  b.onclick=()=>{if(S.bud<D.c)return;S.bud-=D.c;S.def[id]=1;log("DEPLOYED "+D.n+" on "+NODES[sel].n,"g");hud();shields();panel()};
+  r.append(t,b);p.append(r)});
+}
+/* packets */
+function pkt(path,done){
+ const pts=path.map(k=>NODES[k]);if(REDUCE){done();return}
+ const d=document.createElement("div");d.className="pkt";map.append(d);
+ const segs=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);segs.push(l);tot+=l}
+ const T0=performance.now(),dur=400+tot*22;
+ (function f(now){let u=Math.min(1,(now-T0)/dur),dist=u*tot,i=0;while(i<segs.length-1&&dist>segs[i]){dist-=segs[i];i++}
+  const a=pts[i],b=pts[i+1],r=segs[i]?dist/segs[i]:1;d.style.left=(a.x+(b.x-a.x)*r)+"%";d.style.top=(a.y+(b.y-a.y)*r)+"%";
+  if(u<1)requestAnimationFrame(f);else{d.remove();done()}})(T0);
+}
+function flash(k,c){const n=$("n_"+k);n.classList.remove("hit","safe");void n.offsetWidth;n.classList.add(c)}
+/* game */
+function spawn(){
+ if(!S.run)return;if(S.paused){spawnT=setTimeout(spawn,500);return}
+ const und=ATK.filter(a=>!S.def[a[2]]),pool=und.length&&Math.random()<.75?und:ATK,a=pool[Math.floor(Math.random()*pool.length)];
+ log("ALERT "+a[0]+" aimed at "+NODES[a[1]].n,"s");
+ pkt(PATH[a[1]],()=>{
+  if(!S.run)return;
+  if(S.def[a[2]]){S.score+=10;S.blocked++;flash(a[1],"safe");log("BLOCKED "+a[0]+" ("+DEF[a[2]].n+")","g")}
+  else{const dmg=9+Math.floor(Math.random()*6);S.trust-=dmg;S.missed[a[2]]=a;flash(a[1],"hit");log("BREACH "+a[0]+". Trust -"+dmg+". Needed: "+DEF[a[2]].n,"b");if(S.trust<=0)end(false)}
+  hud()});
+ spawnT=setTimeout(spawn,Math.max(1500,3800-S.t*20));
+}
+function start(){
+ S={run:true,t:0,bud:60,score:0,trust:100,def:{},blocked:0,missed:{}};loadEnv();
+ $("log").replaceChildren();$("ov").hidden=true;hud();shields();panel();log("Shift started. Systems online.","s");if(S.envMsg)log(S.envMsg,"g");
+ clearInterval(timer);clearTimeout(spawnT);
+ timer=setInterval(()=>{if(S.paused)return;S.t++;S.bud=Math.min(99,S.bud+4);hud();if(sel)panel();if(S.t>=120)end(true)},1000);
+ spawnT=setTimeout(spawn,1800);
+}
+let sample=null;
+function end(win){
+ if(!S.run)return;S.run=false;clearInterval(timer);clearTimeout(spawnT);panel();
+ const o=$("ov");o.hidden=false;o.replaceChildren();const w=document.createElement("div");
+ const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+ w.append(el("h2",win?"Shift survived":"Breach: customer trust hit zero"));
+ w.append(el("p","Score "+S.score+". Attacks blocked: "+S.blocked+". Trust left: "+Math.max(0,S.trust)+"%. Controls deployed: "+Object.keys(S.def).length+" of 12."));
+ const tags={};Object.keys(S.def).forEach(k=>tags[DEF[k].t]=(tags[DEF[k].t]||0)+1);
+ w.append(el("p","Skills you practised: "+(Object.entries(tags).map(([k,v])=>k+" ("+v+")").join(", ")||"none yet")+"."));
+ const m=Object.values(S.missed);
+ if(m.length){w.append(el("p","What got through, and what stops it:"));const u=el("ul");m.forEach(a=>u.append(el("li",a[0]+": "+DEF[a[2]].n+". "+DEF[a[2]].x)));w.append(u)}
+ const out=el("div");out.className="ai";const err=el("p");err.hidden=true;
+ const row=el("div");row.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+ const again=el("button","Play again");again.className="btn";again.onclick=start;row.append(again);
+ if(sample){
+  const ai=el("button","AI debrief from the incident commander");ai.className="btn alt";
+  const q=el("input");q.className="q";q.placeholder="Optional: ask a question about what happened";q.maxLength=300;q.setAttribute("aria-label","Question for the AI");
+  ai.onclick=async()=>{
+   ai.disabled=true;err.hidden=true;out.textContent="Thinking…";
+   const facts="Result: "+(win?"survived":"breached")+". Score "+S.score+". Blocked "+S.blocked+". Controls deployed: "+(Object.keys(S.def).map(k=>DEF[k].n).join(", ")||"none")+". Attacks that got through: "+(m.map(a=>a[0]).join("; ")||"none")+".";
+   const prompt="You are a calm, experienced incident commander debriefing a junior cloud security engineer after a simulation game. Use only the facts given. Do not invent statistics. Give a 4-line debrief on what went well, what went wrong and why each missed attack worked, then 3 concrete real-world AWS skills to practise. Plain text, no markdown symbols.\n\nFACTS\n"+facts+(q.value.trim()?"\n\nTheir question: "+q.value.trim().slice(0,300):"");
+   try{await sample(prompt,{cache:false,onText:({text})=>{out.textContent=text}})}
+   catch(e){out.textContent="";err.textContent=e&&e.code==="rate_limited"?"Too many AI requests. Wait a moment.":e&&e.code==="not_granted"?"AI access was declined.":"The AI request failed. Try again.";err.hidden=false}
+   ai.disabled=false};
+  row.append(ai);w.append(row,q,out,err);
+ }else w.append(row);
+ o.append(w);
+}
+const OV0=$("ov").innerHTML;
+const MAP={sg_admin:"ssh",sg_all:"ssh",s3_public:"block",s3_bpa:"block",rds_public:"priv",imds:"iam",iam_admin:"iam",iam_svc:"iam",iam_pass:"iam",secret_aws:"secrets",secret_literal:"secrets",d_secret:"secrets",k8s_latest:"sast",d_latest:"sast",s3_enc:"kms",ebs_enc:"kms",rds_enc:"kms"};
+const NEED={ssh:["sg"],block:["s3"],kms:["s3","ebs","rds"],priv:["rds"],iam:["iam","ec2"],secrets:null,sast:["docker","k8s"]};
+function loadEnv(){const e=window.__envUse&&window.__env;if(!e)return;const bad=new Set(e.ids.map(i=>MAP[i]).filter(Boolean));let n=0;
+ Object.keys(NEED).forEach(d=>{const need=NEED[d];if((!need||need.some(k=>e.cov[k]))&&!bad.has(d)){S.def[d]=1;n++}});
+ S.envMsg="Loaded your scanned environment: "+n+" control(s) already in place from your code. Systems with findings start exposed."}
+function gameRefresh(){const b=$("startEnv");if(!b)return;b.hidden=!window.__env;if(window.__env){const c=window.__env.ids.length;b.textContent="Start with my scanned environment ("+c+" finding"+(c===1?"":"s")+")"}}
+function bindStart(){$("start").onclick=()=>{window.__envUse=false;start()};$("startEnv").onclick=()=>{window.__envUse=true;start()}}
+window.__gameReset=()=>{clearInterval(timer);clearTimeout(spawnT);if(S)S.run=false;const o=$("ov");o.hidden=false;o.innerHTML=OV0;bindStart();gameRefresh()};
+window.__pauseGame=on=>{if(S&&S.run)S.paused=on};
+window.__gameRefresh=gameRefresh;
+function relayout(){const n=innerWidth<560,X=n?{net:11,edge:32,web:58,api:58,pipe:58,db:86,s3:86}:{net:8,edge:27,web:52,api:52,pipe:52,db:82,s3:82};
+ Object.keys(X).forEach(k=>{NODES[k].x=X[k];const e=$("n_"+k);if(e)e.style.left=X[k]+"%"});
+ $("lines").innerHTML=LINKS.map(([a,b])=>`<line x1="${NODES[a].x}" y1="${NODES[a].y}" x2="${NODES[b].x}" y2="${NODES[b].y}" stroke="var(--line)" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join("")}
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(relayout,120)});relayout();
+bindStart();
+S={run:false,t:0,bud:60,score:0,trust:100,def:{},blocked:0,missed:{}};hud();shields();panel();
+(async()=>{try{sample=await claude.use("sample")}catch(e){}})();
+})();</script>
+<script>(function(){
+const $=id=>document.getElementById(id);
+const SEV={critical:20,high:10,medium:4,low:1};
+function h(t,p,...k){const e=document.createElement(t);if(p)for(const x in p){x==="class"?e.className=p[x]:x.startsWith("on")?e[x]=p[x]:e.setAttribute(x,p[x])}k.flat().forEach(c=>c!=null&&e.append(c.nodeType?c:document.createTextNode(c)));return e}
+/* ---------- parsing ---------- */
+function tfBlocks(t,off){const o=[],re=/resource\s+"([^"]+)"\s+"([^"]+)"\s*\{/g;let m;while((m=re.exec(t))){let d=1,i=re.lastIndex;while(i<t.length&&d){const c=t[i++];c==="{"?d++:c==="}"&&d--}o.push({k:"tf",type:m[1],name:m[2],start:off+m.index,end:off+i,src:t.slice(m.index,i)});re.lastIndex=i}return o}
+function assets(text){const A=[];let pos=0;
+ text.split(/^---\s*$/m).forEach(p=>{const s=text.indexOf(p,pos);pos=s+p.length;
+  if(/resource\s+"/.test(p))A.push(...tfBlocks(p,s));
+  if(/^kind:\s*\w+/m.test(p))A.push({k:"k8s",type:(p.match(/^kind:\s*(\w+)/m)||[])[1],name:(p.match(/^\s+name:\s*(\S+)/m)||[,"unnamed"])[1],start:s,end:pos,src:p});
+  else if(/^FROM\s/m.test(p))A.push({k:"docker",type:"Dockerfile",name:"image",start:s,end:pos,src:p});
+  else if(p.trim().startsWith("{")){try{A.push({k:"iam",type:"IAM policy",name:"json",start:s,end:pos,src:p,j:JSON.parse(p.trim())})}catch(e){}}
+  if(p.trim())A.push({k:"scan",type:"files",name:"secrets",start:s,end:pos,src:p})});
+ return A}
+/* ---------- rules ---------- */
+function scan(text){
+ const F=[],A=assets(text);
+ A.forEach(a=>{const add=(id,sev,title,why,fix,mitre,auto)=>F.push({id,sev,title,res:a.type+"."+a.name,why,fix,mitre,start:a.start,end:a.end,auto,key:id+"|"+a.type+"."+a.name});const s=a.src;
+  if(a.k==="scan"){
+   if(/AKIA[0-9A-Z]{16}/.test(s))add("secret_aws","critical","AWS access key committed in code","Anyone with repo access, or a leaked copy, gets this identity’s permissions.","Rotate the key now, then load credentials from a secrets manager or OIDC role.","T1552.001 Credentials in Files");
+   if(/(password|secret|token)\s*[=:]\s*"(?!\$|var\.|data\.)[^"\s]{6,}"/i.test(s))add("secret_literal","high","Hard-coded password or secret","Secrets in source control are copied into every clone, fork and CI log.","Use a variable marked sensitive plus AWS Secrets Manager or SSM Parameter Store.","T1552.001 Credentials in Files")}
+  if(a.k==="tf"){
+   const T=a.type;
+   if(T==="aws_security_group"){
+    (s.match(/ingress\s*\{[^}]*\}/g)||[]).forEach(ing=>{const open=/0\.0\.0\.0\/0/.test(ing),port=(ing.match(/from_port\s*=\s*(\d+)/)||[])[1],all=/protocol\s*=\s*"-1"/.test(ing)||(/from_port\s*=\s*0/.test(ing)&&/to_port\s*=\s*65535/.test(ing));
+     const fx=src=>src.replace(ing,ing.replace("0.0.0.0/0","10.0.0.0/8"));
+     if(open&&all)add("sg_all","critical","Security group allows all traffic from the internet","Every port on every attached resource is reachable by anyone.","Allow only required ports, from known CIDRs or other security groups.","T1190 Exploit Public-Facing Application",fx);
+     else if(open&&(port==="22"||port==="3389"))add("sg_admin","high","Admin port ("+port+") open to the internet","SSH/RDP exposed to the world is constantly brute-forced.","Restrict to a VPN or bastion CIDR, or use SSM Session Manager and remove the rule.","T1110 Brute Force",fx)})}
+   if(T==="aws_s3_bucket"||T==="aws_s3_bucket_acl"){if(/acl\s*=\s*"public-read(-write)?"/.test(s))add("s3_public","critical","S3 bucket is publicly readable","Anyone on the internet can list or download objects.","Set acl = \"private\" and enable Block Public Access.","T1530 Data from Cloud Storage",x=>x.replace(/acl\s*=\s*"public-read(-write)?"/,'acl = "private"'))}
+   if(T==="aws_s3_bucket_public_access_block"&&/=\s*false/.test(s))add("s3_bpa","high","S3 Block Public Access is disabled","Removes the safety net that stops accidental public exposure.","Set all four block_* and ignore/restrict settings to true.","T1530 Data from Cloud Storage",x=>x.replace(/=\s*false/g,"= true"));
+   if(T==="aws_db_instance"){
+    if(/publicly_accessible\s*=\s*true/.test(s))add("rds_public","critical","Database is publicly accessible","The database endpoint resolves to a public IP reachable from the internet.","Set publicly_accessible = false and place the DB in private subnets.","T1190 Exploit Public-Facing Application",x=>x.replace(/publicly_accessible\s*=\s*true/,"publicly_accessible = false"));
+    if(!/storage_encrypted\s*=\s*true/.test(s))add("rds_enc","high","Database storage is not encrypted","Snapshots and disks are readable if copied or leaked.","Set storage_encrypted = true (and a KMS key).","T1530 Data from Cloud Storage",x=>/storage_encrypted/.test(x)?x.replace(/storage_encrypted\s*=\s*false/,"storage_encrypted = true"):x.replace("{","{\n  storage_encrypted = true"))}
+   if(T==="aws_instance"&&!/http_tokens\s*=\s*"required"/.test(s))add("imds","high","EC2 allows IMDSv1","SSRF in any app on the host can steal the instance role’s credentials.","Require IMDSv2: metadata_options { http_tokens = \"required\" }","T1552.005 Cloud Instance Metadata API",x=>/http_tokens/.test(x)?x.replace(/http_tokens\s*=\s*"\w+"/,'http_tokens = "required"'):x.replace("{",'{\n  metadata_options {\n    http_tokens = "required"\n  }'));
+   if(T==="aws_ebs_volume"&&!/encrypted\s*=\s*true/.test(s))add("ebs_enc","medium","EBS volume is not encrypted","Data at rest on the volume and its snapshots is unprotected.","Set encrypted = true.",null,x=>/encrypted\s*=/.test(x)?x.replace(/encrypted\s*=\s*false/,"encrypted = true"):x.replace("{","{\n  encrypted = true"));
+   if(/iam_(role_|user_|group_)?policy/.test(T)){
+    const act=/Action["\s]*[:=]\s*\[?\s*"\*"/.test(s),res=/Resource["\s]*[:=]\s*\[?\s*"\*"/.test(s);
+    if(act&&res)add("iam_admin","critical","IAM policy grants full admin (Action * on Resource *)","Any identity with this policy can do anything in the account.","Scope Action and Resource to exactly what the workload needs.","T1078 Valid Accounts");
+    else if(/Action["\s]*[:=][^\n]*:\*"/.test(s)&&res)add("iam_svc","high","IAM policy allows a whole service on all resources","Wildcard service access breaks least privilege.","List specific actions and resource ARNs.","T1078 Valid Accounts")}}
+  if(a.k==="iam"){[].concat(a.j.Statement||[]).forEach(st=>{if(st.Effect!=="Allow")return;const ac=[].concat(st.Action||[]),rs=[].concat(st.Resource||[]);
+   if(ac.includes("*")&&rs.includes("*"))add("iam_admin","critical","IAM policy grants full admin (Action * on Resource *)","Any identity with this policy can do anything in the account.","Scope Action and Resource to exactly what the workload needs.","T1078 Valid Accounts");
+   else if(ac.some(x=>x.endsWith(":*"))&&rs.includes("*"))add("iam_svc","high","IAM policy allows a whole service on all resources","Wildcard service access breaks least privilege.","List specific actions and resource ARNs.","T1078 Valid Accounts");
+   if(ac.includes("iam:PassRole")&&rs.includes("*"))add("iam_pass","high","iam:PassRole on all resources","Enables privilege escalation by passing a powerful role to a new resource.","Restrict PassRole to specific role ARNs.","T1098 Account Manipulation");
+   if(st.Principal==="*"||(st.Principal&&st.Principal.AWS==="*"))add("iam_public","high","Policy allows any principal","Resource is open to every AWS account and anonymous users.","Name the exact principals and add conditions.","T1078 Valid Accounts")})}
+  if(a.k==="k8s"){
+   if(/privileged:\s*true/.test(s))add("k8s_priv","critical","Privileged container","Full host access: a compromised pod can take over the node.","Set privileged: false and drop all capabilities.","T1611 Escape to Host",x=>x.replace(/privileged:\s*true/,"privileged: false"));
+   if(/hostNetwork:\s*true|hostPID:\s*true/.test(s))add("k8s_host","high","Pod shares the host network or PID namespace","Weakens isolation between the pod and the node.","Remove hostNetwork/hostPID unless essential.","T1611 Escape to Host",x=>x.replace(/(hostNetwork|hostPID):\s*true/g,"$1: false"));
+   if(/allowPrivilegeEscalation:\s*true/.test(s))add("k8s_esc","high","Privilege escalation allowed","Processes can gain more rights than their parent.","Set allowPrivilegeEscalation: false.","T1611 Escape to Host",x=>x.replace(/allowPrivilegeEscalation:\s*true/,"allowPrivilegeEscalation: false"));
+   if(["Deployment","Pod","StatefulSet","DaemonSet"].includes(a.type)){
+    if(!/runAsNonRoot:\s*true/.test(s))add("k8s_root","medium","Container may run as root","Root inside a container makes breakouts easier.","securityContext: { runAsNonRoot: true }");
+    if([...s.matchAll(/image:\s*["']?([^\s"']+)/g)].some(m=>!/:[\w.-]+$/.test(m[1])||/:latest$/.test(m[1])))add("k8s_latest","medium","Image uses :latest or no tag","Builds are not reproducible and you cannot tell what is deployed.","Pin an exact version or digest.");
+    if(!/limits:/.test(s))add("k8s_limits","low","No resource limits","One pod can starve the node (denial of service).","Set resources.limits for cpu and memory.")}}
+  if(a.k==="docker"){
+   if(!/^USER\s+(?!root\b)\S+/m.test(s))add("d_root","medium","Container runs as root","A compromised process has root inside the container.","Add USER 10001 after installing packages.","T1611 Escape to Host");
+   if([...s.matchAll(/^FROM\s+(\S+)/gm)].some(m=>!/:[\w.-]+$/.test(m[1])||/:latest$/.test(m[1])))add("d_latest","medium","Base image not pinned","Silent upstream changes can introduce vulnerabilities.","Pin an exact tag or digest.");
+   if(/^ENV\s+\w*(PASSWORD|SECRET|KEY|TOKEN)\w*[= ]/mi.test(s))add("d_secret","high","Secret baked into image ENV","Anyone who pulls the image can read it.","Inject secrets at runtime, never at build time.","T1552.001 Credentials in Files");
+   if(/^ADD\s+https?:/m.test(s))add("d_add","low","ADD from a remote URL","Unverified downloads end up in your image.","Use COPY, or curl with checksum verification.")}
+ });
+ const seen=new Set();return{F:F.filter(f=>!seen.has(f.key+f.start)&&seen.add(f.key+f.start)),n:A.filter(a=>a.k!=="scan").length,cov:{sg:A.some(a=>a.type==="aws_security_group"),s3:A.some(a=>/^aws_s3/.test(a.type)),rds:A.some(a=>a.type==="aws_db_instance"),ebs:A.some(a=>a.type==="aws_ebs_volume"),ec2:A.some(a=>a.type==="aws_instance"),iam:A.some(a=>a.k==="iam"||/iam_(role_|user_|group_)?policy/.test(a.type)),k8s:A.some(a=>a.k==="k8s"),docker:A.some(a=>a.k==="docker")}}}
+/* ---------- state ---------- */
+let R=null,filt=null,ST={},HI=[];
+try{ST=JSON.parse(localStorage.getItem("so_st")||"{}");HI=JSON.parse(localStorage.getItem("so_hi")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("so_st",JSON.stringify(ST));localStorage.setItem("so_hi",JSON.stringify(HI))}catch(e){}};
+const stat=f=>ST[f.key]||"Open";
+function doScan(){
+ const t=$("src").value;if(!t.trim()){$("src").focus();return}
+ if(t.length>200000){$("list").replaceChildren(h("p",{class:"warn"},"Input is too large (limit 200,000 characters). Scan files in smaller parts."));return}
+ try{R=scan(t)}catch(e){$("list").replaceChildren(h("p",{class:"warn"},"Could not parse that input. Check the formatting and try again."));return}const w=R.F.reduce((a,f)=>a+SEV[f.sev],0),score=Math.max(0,100-w);R.score=score;
+ HI.unshift({t:Date.now(),s:score,n:R.F.length});HI=HI.slice(0,6);save();render()}
+function render(){
+ const F=R.F,c={critical:0,high:0,medium:0,low:0};F.forEach(f=>c[f.sev]++);
+ for(const k in c)$("n_"+k).textContent=c[k];
+ const open=F.filter(f=>["Open","In progress"].includes(stat(f))).length;
+ $("open").textContent=open+" / "+R.n;$("osc").textContent=R.score;
+ const col=R.score>=80?"var(--ok)":R.score>=50?"var(--m)":"var(--c)";$("rg").style.background="conic-gradient("+col+" "+R.score*3.6+"deg,var(--line) 0)";
+ const blk=F.filter(f=>(f.sev==="critical"||f.sev==="high")&&stat(f)!=="Accepted risk").length;
+ const g=$("gate");g.textContent=blk?"CI gate: FAIL ("+blk+" blocking)":"CI gate: PASS";g.className="gate "+(blk?"fail":"pass");
+ const L=$("list");L.replaceChildren();
+ const order={critical:0,high:1,medium:2,low:3},sh=F.filter(f=>!filt||f.sev===filt).sort((a,b)=>order[a.sev]-order[b.sev]);
+ $("fl").textContent=filt?"(filter: "+filt+")":"";
+ if(!F.length)L.append(h("p",{class:"hint"},"No findings from this rule set in "+R.n+" asset(s). That does not prove it is secure."));
+ sh.forEach(f=>{const s=stat(f),sel=h("select",{"aria-label":"Status"},["Open","In progress","Fixed","Accepted risk"].map(o=>{const op=h("option",null,o);if(o===s)op.selected=true;return op}));
+  sel.onchange=()=>{ST[f.key]=sel.value;save();render()};
+  const d=h("div",{class:"f "+f.sev+(s==="Fixed"||s==="Accepted risk"?" done":"")},
+   h("div",null,h("span",{class:"sev "+f.sev},f.sev),h("strong",null,f.title)),h("div",{class:"res"},f.res+(f.mitre?"   ·   MITRE "+f.mitre:"")),
+   h("p",{style:"margin:4px 0"},f.why),
+   h("details",null,h("summary",null,"How to fix"),h("pre",null,f.fix)),
+   h("div",{class:"row",style:"margin:6px 0 0"},sel,f.auto?h("button",{class:"btn sm",onclick:()=>{const t=$("src").value;$("src").value=t.slice(0,f.start)+f.auto(t.slice(f.start,f.end))+t.slice(f.end);ST[f.key]="Fixed";save();doScan()}},"Auto-fix and rescan"):null,s==="Fixed"?h("span",{class:"warn"},"Marked fixed but still detected: rescan after editing"):null));
+  L.append(d)});
+ $("aibox").hidden=!sample||!F.length;$("playbox").hidden=false;
+ const H=$("hist");H.replaceChildren();HI.forEach((x,i)=>{const p=HI[i+1],dl=p?x.s-p.s:0;H.append(h("div",null,h("span",null,new Date(x.t).toLocaleTimeString()),h("span",null,x.n+" findings   score "+x.s+(p?(dl>0?"  ▲"+dl:dl<0?"  ▼"+-dl:"  ="):""))))});
+}
+/* ---------- wiring ---------- */
+document.querySelectorAll("button[data-f]").forEach(b=>b.onclick=()=>{filt=filt===b.dataset.f?null:b.dataset.f;document.querySelectorAll("button[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===filt));if(R)render()});
+$("scan").onclick=doScan;
+$("clear").onclick=()=>{$("src").value="";R=null;$("list").replaceChildren(h("p",{class:"hint"},"Paste code and press Scan."));$("osc").textContent="–";$("rg").style.background="";$("gate").textContent="No scan yet";$("gate").className="gate";["critical","high","medium","low"].forEach(k=>$("n_"+k).textContent=0);$("open").textContent="0 / 0";$("aibox").hidden=true;$("playbox").hidden=true};
+$("sample").onclick=()=>{$("src").value=`resource "aws_security_group" "web" {
+  name = "web-sg"
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_s3_bucket_acl" "assets" {
+  bucket = "company-assets"
+  acl    = "public-read"
+}
+
+resource "aws_db_instance" "main" {
+  engine              = "postgres"
+  publicly_accessible = true
+  password            = "Winter2024!"
+}
+
+resource "aws_instance" "app" {
+  ami           = "ami-0abcdef1234567890"
+  instance_type = "t3.micro"
+}
+
+resource "aws_iam_policy" "ci" {
+  name   = "ci-deploy"
+  policy = jsonencode({ Statement = [{ Effect = "Allow", Action = "*", Resource = "*" }] })
+}
+
+provider "aws" {
+  access_key = "AKIAIOSFODNN7EXAMPLE"
+}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          image: myorg/api:latest
+          securityContext:
+            privileged: true
+---
+FROM node:latest
+ENV API_KEY=abc123def456
+ADD https://example.com/setup.sh /setup.sh
+COPY . /app`;doScan()};
+$("hard").onclick=()=>{$("src").value=`resource "aws_instance" "app" {
+  ami           = "ami-0abcdef1234567890"
+  instance_type = "t3.micro"
+  metadata_options {
+    http_tokens = "required"
+  }
+}
+
+resource "aws_security_group" "web" {
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: api
+          image: myorg/api:1.4.2
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+FROM python:3.12-slim
+USER 10001
+COPY . /app`;doScan()};
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("yml").textContent);$("cpm").textContent="Copied."}catch(e){$("cpm").textContent="Select the text and copy it manually."}};
+/* AI */
+let sample=null;
+(async()=>{try{sample=await claude.use("sample")}catch(e){}if(R)render()})();
+$("ai").onclick=async()=>{if(!sample||!R)return;const b=$("ai"),o=$("aiout");b.disabled=true;o.textContent="Thinking…";
+ const lst=R.F.slice(0,15).map(f=>"- ["+f.sev+"] "+f.title+" on "+f.res+" (status "+stat(f)+")").join("\n");
+ const p="You are a cloud security lead. Using only these scanner findings, give a prioritised fix order of at most 5 items with one line of reasoning each, then one line on the biggest attack path they combine into. Do not invent findings or numbers. Plain text, no markdown symbols.\n\nFINDINGS (score "+R.score+"/100)\n"+lst;
+ try{await sample(p,{cache:false,onText:({text})=>{o.textContent=text}})}catch(e){o.textContent=e&&e.code==="rate_limited"?"Too many AI requests. Wait a moment.":e&&e.code==="not_granted"?"AI access was declined.":"The AI request failed. Try again."}
+ b.disabled=false};
+
+$("play").onclick=()=>{if(!R)return;window.__env={ids:R.F.map(f=>f.id),cov:R.cov};window.__gameReset();window.__show("game")};})();</script>
+<script>showTab(location.hash.slice(1))</script>
+</body>
+</html>
